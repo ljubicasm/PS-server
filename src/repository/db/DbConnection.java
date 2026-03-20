@@ -1,0 +1,48 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package repository.db;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import konfiguracija.Konfiguracija;
+
+/**
+ *
+ * @author SEma
+ */
+public class DbConnection {
+    private Connection connection;
+    private static DbConnection instance;
+
+    private DbConnection(){
+    }
+
+    public static DbConnection getInstance() {
+        if (instance == null) {
+            instance = new DbConnection();
+        }
+        return instance;
+    }
+
+    public Connection getConnection() {
+        try {
+            if (connection == null || connection.isClosed()) {
+                String url = Konfiguracija.getInstance().getProperty("url");
+                String username = Konfiguracija.getInstance().getProperty("username");
+                String password = Konfiguracija.getInstance().getProperty("password");
+                connection = DriverManager.getConnection(url, username, password);
+                connection.setAutoCommit(false);
+            }            
+        } catch (SQLException ex) {
+            Logger.getLogger(DbConnection.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return connection;
+    }
+    
+    
+}
